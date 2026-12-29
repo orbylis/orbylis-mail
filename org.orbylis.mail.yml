@@ -1,12 +1,12 @@
-app-id: com.oculusdesktop.mail
-runtime: com.oculusdesktop.Platform
+app-id: org.orbylis.mail
+runtime: org.orbylis.Platform
 runtime-version: '27.0'
-sdk: com.oculusdesktop.Sdk
-command: com.oculusdesktop.mail
+sdk: org.orbylis.Sdk
+command: org.orbylis.mail
 
 finish-args:
-  - --filesystem=/tmp/com.oculusdesktop.mail:create
-  - --env=TMPDIR=/tmp/com.oculusdesktop.mail
+  - --filesystem=/tmp/org.orbylis.mail:create
+  - --env=TMPDIR=/tmp/org.orbylis.mail
   - --share=ipc
   - --share=network
   - --socket=fallback-x11
@@ -19,9 +19,9 @@ finish-args:
   # Settings from before the Flatpak kept its own, under the name they had then
   - --metadata=X-DConf=migrate-path=/io/elementary/mail/
   # Ask, plain-words search and reply hints use the model service that runs on this computer
-  - --filesystem=xdg-run/oculus-models
+  - --filesystem=xdg-run/orbylis-models
   # Lets the AI gate start the model service when the setting is on
-  - --talk-name=com.oculusdesktop.Models1
+  - --talk-name=org.orbylis.Models1
   # Camel loads providers from one directory only; ours holds Exchange and Microsoft 365 plus links to the runtime's
   - --env=EDS_CAMEL_PROVIDER_DIR=/app/lib64/evolution-data-server/camel-providers
 
@@ -54,12 +54,12 @@ modules:
         tag: 3.62.2
         commit: 3875d4914f02a5262edfa6bb554482238515d214
 
-  # Evolution Data Server, folks, Granite and Marble come from the Oculus Platform and SDK
+  # Evolution Data Server, folks, Granite and Marble come from the Orbylis Platform and SDK
   - name: mail
     buildsystem: meson
     post-install:
       # Camel's IMAP provider with bulk fetching takes the place of the Platform's, linked above
-      - ln -sf /app/lib*/com.oculusdesktop.mail/camel-providers/libcamelimapx.so /app/lib64/evolution-data-server/camel-providers/
+      - ln -sf /app/lib*/org.orbylis.mail/camel-providers/libcamelimapx.so /app/lib64/evolution-data-server/camel-providers/
     sources:
       - type: dir
         path: .

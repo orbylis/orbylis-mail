@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 // The whole program, on a private session bus with its own source registry and a fake IMAP server on 127.0.0.1.
@@ -237,10 +237,10 @@ private bool prepare () {
         Environment.set_variable ("GIO_USE_NETWORK_MONITOR", "base", true);
         Environment.set_variable ("GIO_USE_PROXY_RESOLVER", "dummy", true);
         Environment.set_variable ("GIO_USE_VFS", "local", true);
-        Environment.set_variable ("OCULUS_MODELS_SOCKET", Path.build_filename (root, "run", "models.sock"), true);
-        Environment.set_variable ("OCULUS_AI_POLICY_DIR", Path.build_filename (root, "policy"), true);
+        Environment.set_variable ("ORBYLIS_MODELS_SOCKET", Path.build_filename (root, "run", "models.sock"), true);
+        Environment.set_variable ("ORBYLIS_AI_POLICY_DIR", Path.build_filename (root, "policy"), true);
         // The AI Inbox behaves as on mains power, whatever runs the tests
-        Environment.set_variable ("OCULUS_MODELS_POWER", "ac", true);
+        Environment.set_variable ("ORBYLIS_MODELS_POWER", "ac", true);
 
         put_file (Path.build_filename (root, "sendmail"), "#!/bin/sh\necho \"$@\" >> '%s/sent.args'\ncat >> '%s/sent.mail'\n".printf (root, root));
         FileUtils.chmod (Path.build_filename (root, "sendmail"), 0700);
@@ -662,7 +662,7 @@ private void conversations_of_a_folder () {
     assert_true (conversation ("Quarterly report").flagged);
     assert_false (conversation ("Newsletter").unread);
 
-    var saved = new GLib.Settings ("com.oculusdesktop.mail");
+    var saved = new GLib.Settings ("org.orbylis.mail");
     string account, name;
     saved.get ("selected-folder", "(ss)", out account, out name);
     assert_cmpstr (account, EQ, "account-one");
@@ -671,7 +671,7 @@ private void conversations_of_a_folder () {
 }
 
 private void filters_and_search () {
-    var settings = new GLib.Settings ("com.oculusdesktop.mail");
+    var settings = new GLib.Settings ("org.orbylis.mail");
     settings.set_boolean ("hide-read-conversations", true);
     wait_for ("only unread", () => subjects () == "Quarterly report;Re: Lunch on Friday;");
     settings.set_boolean ("hide-unstarred-conversations", true);
@@ -1008,10 +1008,10 @@ private void ai_inbox () {
     wait_for ("no model", () => "The AI Inbox needs a larger model than any installed.|" in texts (ai_view ()));
     FileUtils.unlink (Path.build_filename (root, "run", "models.sock.none"));
 
-    Environment.set_variable ("OCULUS_MODELS_POWER", "battery", true);
+    Environment.set_variable ("ORBYLIS_MODELS_POWER", "battery", true);
     ai_view ().update ();
     wait_for ("the battery note", () => "On battery." in texts (ai_view ()));
-    Environment.set_variable ("OCULUS_MODELS_POWER", "ac", true);
+    Environment.set_variable ("ORBYLIS_MODELS_POWER", "ac", true);
 
     service.disable ();
     wait_for ("the offer again", () => button_labelled (ai_view (), "Turn On") != null);
@@ -1297,7 +1297,7 @@ private bool images_blocked (Mail.MessageListItem message) {
 }
 
 private void remote_images_and_attachments () {
-    var settings = new GLib.Settings ("com.oculusdesktop.mail");
+    var settings = new GLib.Settings ("org.orbylis.mail");
     settings.set_boolean ("always-load-remote-images", false);
     open_conversation ("Newsletter");
     var message = (Mail.MessageListItem) messages ()[0];
@@ -1643,7 +1643,7 @@ private void all_mailboxes () {
     act (Mail.MainWindow.ACTION_REFRESH);
     wait_for ("both inboxes", () => "Invoice 42;" in subjects () && "Quarterly report;" in subjects ());
     string account, name;
-    new GLib.Settings ("com.oculusdesktop.mail").get ("selected-folder", "(ss)", out account, out name);
+    new GLib.Settings ("org.orbylis.mail").get ("selected-folder", "(ss)", out account, out name);
     assert_cmpstr (account, EQ, "GROUPED");
     assert_cmpstr (name, EQ, "Inbox");
     source_list ().selected = find_item (top_item ("All Mailboxes"), "Sent");
@@ -1964,7 +1964,7 @@ private void closing_the_window () {
     main_window ().set_default_size (1000, 650);
     // Less than asked for by the frame's border, where GTK draws one
     wait_for ("the new size", () => main_window ().get_width () <= 1000 && main_window ().get_width () > 980);
-    var settings = new GLib.Settings ("com.oculusdesktop.mail");
+    var settings = new GLib.Settings ("org.orbylis.mail");
     app.activate_action ("quit", null);
     wait_for ("the window to go", () => main_window () == null);
     int width, height;

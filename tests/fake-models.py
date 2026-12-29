@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+# SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
 """Stands in for the model service on its Unix socket, with fixed answers.
 
 usage: fake-models.py SOCKET LOG_FILE
@@ -67,11 +67,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         none = os.path.exists(SOCKET + ".none")
-        if self.path == "/oculus/v1/status":
+        if self.path == "/orbylis/v1/status":
             self.reply(json.dumps({"enabled": True}))
         elif self.path == "/v1/models":
             self.reply(json.dumps({"data": [] if none else [{"id": "test"}]}))
-        elif self.path == "/oculus/v1/catalog":
+        elif self.path == "/orbylis/v1/catalog":
             self.reply(json.dumps({"models": [{"id": "test", "name": "Test", "kind": "chat", "tools": False}]}))
         else:
             self.send_error(404)

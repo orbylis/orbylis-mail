@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
@@ -58,7 +58,7 @@ public class Mail.AiInbox.Service : Object {
     public string model_name { get; private set; default = ""; }
     public Store? store { get; private set; default = null; }
 
-    private Settings settings = new Settings ("com.oculusdesktop.mail");
+    private Settings settings = new Settings ("org.orbylis.mail");
     private Collector collector = new Collector ();
     private Cancellable? cancellable = null;
     // How much had been downloaded when the last run ended
@@ -205,9 +205,9 @@ public class Mail.AiInbox.Service : Object {
         return last_attempt <= 0 || last_attempt > now || now - last_attempt >= RETRY;
     }
 
-    // What the power supply says. OCULUS_MODELS_POWER=ac|battery forces the answer; `sysfs` is for the tests.
+    // What the power supply says. ORBYLIS_MODELS_POWER=ac|battery forces the answer; `sysfs` is for the tests.
     public static bool on_battery (string sysfs = "/sys/class/power_supply") {
-        var forced = Environment.get_variable ("OCULUS_MODELS_POWER");
+        var forced = Environment.get_variable ("ORBYLIS_MODELS_POWER");
         if (forced == "battery" || forced == "ac") {
             return forced == "battery";
         }
@@ -271,7 +271,7 @@ public class Mail.AiInbox.Service : Object {
         var next = State.IDLE;
         try {
             var client = new Marble.ModelsClient ();
-            client.app_id = "com.oculusdesktop.mail";
+            client.app_id = "org.orbylis.mail";
             client.thinking = false;
             // The notes are made of the person's mail: never for a model outside this computer
             client.private_content = true;

@@ -1,5 +1,5 @@
 project(
-    'com.oculusdesktop.mail',
+    'org.orbylis.mail',
     'vala', 'c',
     version: '27.0',
     meson_version: '>= 0.63.0'
@@ -101,7 +101,7 @@ endif
 # GSettings stays in memory and reads the schemas compiled here
 test_schemas = custom_target('test-schemas',
     output: 'gschemas.compiled',
-    depend_files: files('data/com.oculusdesktop.mail.gschema.xml', 'data/io.elementary.mail.gschema.xml'),
+    depend_files: files('data/org.orbylis.mail.gschema.xml', 'data/io.elementary.mail.gschema.xml'),
     command: [find_program('glib-compile-schemas'), '--targetdir=@OUTDIR@', meson.project_source_root() / 'data'],
     build_by_default: true
 )

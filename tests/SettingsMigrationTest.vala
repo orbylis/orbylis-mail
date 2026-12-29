@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 private void clear (GLib.Settings settings) {
@@ -23,7 +23,7 @@ private class Fixture {
 }
 
 private void test_copies_what_was_set () {
-    var fixture = new Fixture (new GLib.Settings ("io.elementary.mail"), new GLib.Settings ("com.oculusdesktop.mail"));
+    var fixture = new Fixture (new GLib.Settings ("io.elementary.mail"), new GLib.Settings ("org.orbylis.mail"));
     var from = fixture.from;
     var to = fixture.to;
 
@@ -50,7 +50,7 @@ private void test_copies_what_was_set () {
 private void test_account_keeps_its_own_value () {
     var fixture = new Fixture (
         new GLib.Settings.with_path ("io.elementary.mail.accounts", "/io/elementary/mail/accounts/one/"),
-        new GLib.Settings.with_path ("com.oculusdesktop.mail.accounts", "/com/oculusdesktop/mail/accounts/one/")
+        new GLib.Settings.with_path ("org.orbylis.mail.accounts", "/org/orbylis/mail/accounts/one/")
     );
     var from = fixture.from;
     var to = fixture.to;

@@ -26,7 +26,7 @@ public class Mail.WelcomeView : Gtk.Box {
         headerbar.add_css_class (Granite.STYLE_CLASS_FLAT);
 
         var welcome_icon = new Gtk.Image () {
-            icon_name = "com.oculusdesktop.mail",
+            icon_name = "org.orbylis.mail",
             margin_bottom = 6,
             margin_end = 12,
             pixel_size = 64

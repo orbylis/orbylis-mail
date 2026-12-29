@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop
  */
 
 /**
@@ -39,7 +39,7 @@ public class Mail.AskMail : Object, Marble.MailProvider {
         } catch (Error e) {
             warning ("Ask tools: %s", e.message);
         }
-        panel.use_tools (tools, "com.oculusdesktop.mail");
+        panel.use_tools (tools, "org.orbylis.mail");
         // Encrypted mail the model reads through a tool makes the whole conversation private: the model service then refuses
         // every model outside this computer, whatever the person agreed to. It stays so until the panel is rebuilt.
         mail.private_seen.connect (() => { panel.private_content = true; });

@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 private void search_operators () {
@@ -376,9 +376,9 @@ private void inbox_schedule () {
     } catch (Error e) {
         error (e.message);
     }
-    Environment.set_variable ("OCULUS_MODELS_POWER", "battery", true);
+    Environment.set_variable ("ORBYLIS_MODELS_POWER", "battery", true);
     assert_true (Mail.AiInbox.Service.on_battery ());
-    Environment.unset_variable ("OCULUS_MODELS_POWER");
+    Environment.unset_variable ("ORBYLIS_MODELS_POWER");
 }
 
 private Camel.MimeMessage mime (string source) {

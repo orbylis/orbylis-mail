@@ -1,9 +1,9 @@
-# Oculus Mail
+# Orbylis Mail
 
-The mail app of Oculus Desktop (`com.oculusdesktop.mail`): conversations over Evolution Data Server, with optional
+The mail app of Orbylis Desktop (`org.orbylis.mail`): conversations over Evolution Data Server, with optional
 help from the model that runs on your computer (Ask, search in plain words, hints for mail that may need a reply).
 
-Oculus Mail originated as [elementary Mail](https://github.com/elementary/mail), has been heavily modified and is maintained by Oculus. It started from upstream commit `698f80e5`
+Orbylis Mail originated as [elementary Mail](https://github.com/elementary/mail), has been heavily modified and is maintained by Orbylis. It started from upstream commit `698f80e5`
 (after 8.0.2). It is versioned with the platform. Upstream changes are merged by hand:
 
 ```bash
@@ -31,10 +31,10 @@ follows no links and takes no action from a message.
 
 ## Building
 
-It builds against the Oculus Platform and SDK 27.0:
+It builds against the Orbylis Platform and SDK 27.0:
 
 ```bash
-flatpak run org.flatpak.Builder --user --install --force-clean build-flatpak com.oculusdesktop.mail.yml
+flatpak run org.flatpak.Builder --user --install --force-clean build-flatpak org.orbylis.mail.yml
 ```
 
 ## Tests

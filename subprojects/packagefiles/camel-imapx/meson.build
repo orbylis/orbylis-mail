@@ -30,7 +30,7 @@ foreach name : [
 endforeach
 
 # Where Mail installs it. The Flatpak puts it in place of the system's; installed elsewhere, nothing loads it
-install_dir = get_option('libdir') / 'com.oculusdesktop.mail' / 'camel-providers'
+install_dir = get_option('libdir') / 'org.orbylis.mail' / 'camel-providers'
 
 imapx_provider = shared_module('camelimapx', sources, tokenise,
     dependencies: dependencies,

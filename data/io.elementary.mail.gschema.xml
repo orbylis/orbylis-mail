@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <!-- Settings from before Mail became an Oculus app; only read, to copy them across (src/SettingsMigration.vala) -->
+  <!-- Settings from before Mail became an Orbylis app; only read, to copy them across (src/SettingsMigration.vala) -->
   <schema path="/io/elementary/mail/"
   id="io.elementary.mail">
     <key name="window-maximized" type="b">

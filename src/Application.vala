@@ -26,13 +26,13 @@ public class Mail.Application : Gtk.Application {
 
     public Application () {
         Object (
-            application_id: "com.oculusdesktop.mail",
+            application_id: "org.orbylis.mail",
             flags: ApplicationFlags.HANDLES_COMMAND_LINE
         );
     }
 
     static construct {
-        settings = new GLib.Settings ("com.oculusdesktop.mail");
+        settings = new GLib.Settings ("org.orbylis.mail");
         SettingsMigration.migrate_app (new GLib.Settings ("io.elementary.mail"), settings);
     }
 
@@ -105,9 +105,9 @@ public class Mail.Application : Gtk.Application {
         gtk_settings.gtk_icon_theme_name = "elementary";
 
         glass_provider = new Gtk.CssProvider ();
-        glass_provider.load_from_resource ("/com/oculusdesktop/mail/Glass.css");
+        glass_provider.load_from_resource ("/org/orbylis/mail/Glass.css");
         solid_provider = new Gtk.CssProvider ();
-        solid_provider.load_from_resource ("/com/oculusdesktop/mail/Solid.css");
+        solid_provider.load_from_resource ("/org/orbylis/mail/Solid.css");
         // Granite.init may have put an empty stylesheet in place. Hand the choice back to the system, whose elementary
         // stylesheet has the person's accent colour and theme, and draws the selections and badges Mail needs.
         gtk_settings.reset_property ("gtk-theme-name");
@@ -115,7 +115,7 @@ public class Mail.Application : Gtk.Application {
         update_stylesheet ();
 
         var css_provider = new Gtk.CssProvider ();
-        css_provider.load_from_resource ("/com/oculusdesktop/mail/Application.css");
+        css_provider.load_from_resource ("/org/orbylis/mail/Application.css");
         Gtk.StyleContext.add_provider_for_display (Gdk.Display.get_default (), css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 
         var quit_action = new SimpleAction ("quit", null);
@@ -234,7 +234,7 @@ public class Mail.Application : Gtk.Application {
         Xdp.Parent? parent = active_window != null ? Xdp.parent_new_gtk (active_window) : null;
 
         var command = new GenericArray<weak string> ();
-        command.add ("com.oculusdesktop.mail");
+        command.add ("org.orbylis.mail");
         command.add ("--background");
 
         try {

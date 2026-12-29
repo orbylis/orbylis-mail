@@ -79,7 +79,7 @@ public class Mail.MainWindow : Gtk.ApplicationWindow {
         Object (
             application: application,
             height_request: 600,
-            icon_name: "com.oculusdesktop.mail",
+            icon_name: "org.orbylis.mail",
             width_request: 800,
             title: _("Mail")
         );
@@ -200,7 +200,7 @@ public class Mail.MainWindow : Gtk.ApplicationWindow {
         size_group.add_widget (message_list.headerbar);
         size_group.add_widget (ai_view.header_bar);
 
-        var settings = new GLib.Settings ("com.oculusdesktop.mail");
+        var settings = new GLib.Settings ("org.orbylis.mail");
         settings.bind ("paned-start-position", paned_start, "position", SettingsBindFlags.DEFAULT);
         settings.bind ("paned-end-position", paned_end, "position", SettingsBindFlags.DEFAULT);
 

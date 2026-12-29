@@ -120,7 +120,7 @@ public class Mail.SignatureDialog : Gtk.ApplicationWindow {
         };
 
         try {
-            var template = resources_lookup_data ("/com/oculusdesktop/mail/blank-editor-template.html", ResourceLookupFlags.NONE);
+            var template = resources_lookup_data ("/org/orbylis/mail/blank-editor-template.html", ResourceLookupFlags.NONE);
             web_view.load_html ((string)template.get_data ());
         } catch (Error e) {
             warning ("Failed to load blank editor template: %s", e.message);

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2017-2021 elementary, Inc. <contact@elementary.io> -->
 <component type="desktop-application">
-  <id>com.oculusdesktop.mail</id>
-  <launchable type="desktop-id">com.oculusdesktop.mail.desktop</launchable>
-  <translation type="gettext">com.oculusdesktop.mail</translation>
+  <id>org.orbylis.mail</id>
+  <launchable type="desktop-id">org.orbylis.mail.desktop</launchable>
+  <translation type="gettext">org.orbylis.mail</translation>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0</project_license>
 
@@ -37,7 +37,7 @@
   </content_rating>
 
   <provides>
-    <binary>com.oculusdesktop.mail</binary>
+    <binary>org.orbylis.mail</binary>
     <id>io.elementary.mail</id>
   </provides>
 
@@ -54,19 +54,19 @@
     <control>touch</control>
   </supports>
 
-  <url type="homepage">https://oculusdesktop.com/</url>
-  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
-  <url type="help">https://oculusdesktop.com/help</url>
+  <url type="homepage">https://orbylis.org/</url>
+  <url type="bugtracker">https://github.com/orbylis/issues/issues</url>
+  <url type="help">https://orbylis.org/help</url>
 
-  <developer id="com.oculusdesktop">
-    <name>Oculus Desktop Project</name>
+  <developer id="org.orbylis">
+    <name>Orbylis Desktop Project</name>
   </developer>
-  <project_group>Oculus Desktop</project_group>
+  <project_group>Orbylis Desktop</project_group>
 
   <releases>
     <release version="27.0" date="2026-12-25" urgency="medium">
       <description>
-        <p>Mail is now an Oculus Desktop app.</p>
+        <p>Mail is now an Orbylis Desktop app.</p>
       </description>
     </release>
   </releases>

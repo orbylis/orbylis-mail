@@ -1,8 +1,8 @@
 [Desktop Entry]
 Name=Mail
 Comment=Send and receive mail
-Exec=com.oculusdesktop.mail %U
-Icon=com.oculusdesktop.mail
+Exec=org.orbylis.mail %U
+Icon=org.orbylis.mail
 Keywords=Email;E-mail;Mail;
 Terminal=false
 Type=Application
@@ -15,5 +15,5 @@ Actions=Compose;
 
 [Desktop Action Compose]
 Name=Compose Message
-Exec=com.oculusdesktop.mail mailto:
+Exec=org.orbylis.mail mailto:
 Icon=mail-message-new

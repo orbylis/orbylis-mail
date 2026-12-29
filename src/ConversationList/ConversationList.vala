@@ -247,7 +247,7 @@ public class Mail.ConversationList : Gtk.Box {
         });
         list_view.add_controller (key_controller);
 
-        var settings = new GLib.Settings ("com.oculusdesktop.mail");
+        var settings = new GLib.Settings ("org.orbylis.mail");
         settings.bind ("hide-read-conversations", hide_read_switch, "active", DEFAULT);
         settings.bind ("hide-unstarred-conversations", hide_unstarred_switch, "active", DEFAULT);
 

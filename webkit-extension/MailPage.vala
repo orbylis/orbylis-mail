@@ -35,9 +35,9 @@ public class Mail.Page : Object {
     // does) would stay a sliver: it is let grow with its content instead. Content that still sticks out, such as
     // anything placed absolutely, only shows in the scroll height, which otherwise is never less than the view's.
     private const string JS_PAGE_HEIGHT = """
-        if (!document.getElementById('oculus-mail-height')) {
+        if (!document.getElementById('orbylis-mail-height')) {
             var style = document.createElement('style');
-            style.id = 'oculus-mail-height';
+            style.id = 'orbylis-mail-height';
             style.textContent = 'html, body { height: auto !important; max-height: none !important; }';
             (document.head || document.documentElement).appendChild(style);
         }

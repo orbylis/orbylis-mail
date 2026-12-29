@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema path="/com/oculusdesktop/mail/"
-  id="com.oculusdesktop.mail">
+  <schema path="/org/orbylis/mail/"
+  id="org.orbylis.mail">
     <key name="settings-migrated" type="b">
       <default>false</default>
       <summary>Whether settings from elementary Mail's schema have been copied</summary>
@@ -58,7 +58,7 @@
       <description>A list of sender addresses for which remote images will be automatically loaded</description>
     </key>
   </schema>
-  <schema id="com.oculusdesktop.mail.accounts">
+  <schema id="org.orbylis.mail.accounts">
     <key name="expanded-folders" type="as">
       <default>[]</default>
       <summary>The list of all the expanded folders</summary>

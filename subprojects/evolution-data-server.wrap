@@ -1,5 +1,5 @@
 # Only Camel's IMAP provider is built, with a way to fetch many messages in one command
-# (packagefiles/camel-imapx-bulk-fetch.patch). The version follows the Evolution Data Server of the Oculus Platform; the
+# (packagefiles/camel-imapx-bulk-fetch.patch). The version follows the Evolution Data Server of the Orbylis Platform; the
 # Flatpak manifest names the same commit.
 [wrap-git]
 url = https://gitlab.gnome.org/GNOME/evolution-data-server.git

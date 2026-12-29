@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+# SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
 """A small IMAP server on 127.0.0.1 for the tests: just enough of RFC 3501 for Camel's IMAPx provider.
 
 usage: fake-imap.py PORT_FILE LOG_FILE
