@@ -72,6 +72,11 @@ private void reply_hint_messages_cannot_close_their_markers () {
     assert_true (message.has_suffix ("\nMESSAGE>>>"));
     assert_cmpint (message.split ("MESSAGE").length, EQ, 3);
     assert_cmpint (message.length, LT, 1700);
+
+    // Text that is not UTF-8 is mended before anything searches it
+    var broken = Mail.NeedsReply.build_message (1, "a", "s", "today", "caf\xc3");
+    assert_true (broken.validate ());
+    assert_true (broken.has_suffix ("\nMESSAGE>>>"));
     assert_cmpstr (Mail.NeedsReply.build_batch ({ "a", "b" }), EQ, "a\n\nb");
 }
 
@@ -415,6 +420,14 @@ private void message_text () {
                      "--b--\n");
     assert_cmpstr (text_of (html), EQ, "Hello & welcome\nBye");
 
+    // The cut at what the model is shown falls between two characters, not inside one (orbylis/issues#1)
+    var long_html = text_of (mime ("Content-Type: text/html; charset=utf-8\n\n<p>a" + string.nfill (1000, 'x').replace ("x", "é") +
+                                   "</p>\n"));
+    assert_true (long_html.validate ());
+    assert_true (Mail.NeedsReply.build_message (1, "a", "s", "today", long_html).validate ());
+
+    assert_cmpstr (text_of (mime ("Content-Type: text/plain\n\n")), EQ, "");
+
     assert_true (Mail.AskMail.is_encrypted (mime ("Content-Type: application/pkcs7-mime\n\nx\n")));
 }
 
@@ -422,6 +435,7 @@ private void text_helpers () {
     assert_cmpstr (Mail.Utils.html_to_text ("<head><title>t</title></head>a<br/>&lt;b&gt;&nbsp;&quot;&#39;"), EQ,
                    "a\n<b> \"'");
     assert_cmpstr (Mail.Utils.html_to_text ("abcdef", 3), EQ, "abc");
+    assert_cmpstr (Mail.Utils.html_to_text ("aééé", 2), EQ, "aé");
     assert_cmpstr (Mail.Utils.escape_html_tags ("<a>"), EQ, "&lt;a&gt;");
     var uri = Mail.Utils.build_folder_uri ("acc@host", "/INBOX/a b#c");
     assert_cmpstr (uri, EQ, "folder://acc%40host/INBOX/a%20b%23c");

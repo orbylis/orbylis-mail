@@ -32,14 +32,15 @@ Answer with exactly one line per message, in order, each starting with the messa
     }
 
     private static string neutralize (string text) {
-        return text.replace ("<<<", "<").replace (">>>", ">").replace ("MESSAGE", "message");
+        // string.replace aborts on text that is not UTF-8
+        return text.make_valid ().replace ("<<<", "<").replace (">>>", ">").replace ("MESSAGE", "message");
     }
 
     // What a message says can not close the markers around it, nor open new ones
     private static string defang (string body) {
         var text = neutralize (body);
         text = text.length > MAX_BODY ? text.substring (0, text.index_of_nth_char (MAX_BODY.clamp (0, text.char_count ()))) : text;
-        return text.make_valid ();
+        return text;
     }
 
     // The reason to show when the answer is a yes (possibly empty), or null for anything else. Whatever the model adds is cut:
@@ -175,9 +176,10 @@ Answer with exactly one line per message, in order, each starting with the messa
 
         var size = (int) stream.get_data_size ();
         var bytes = (string) stream.steal_data ();
-        string? text = null;
+        // An empty part has no bytes at all, which convert does not take
+        string? text = size == 0 ? "" : null;
         var iconv = field.param ("charset") != null ? Camel.iconv_charset_name (field.param ("charset")) : null;
-        if (iconv != null) {
+        if (text == null && iconv != null) {
             try {
                 text = convert (bytes, size, "UTF-8", iconv);
             } catch (ConvertError e) {

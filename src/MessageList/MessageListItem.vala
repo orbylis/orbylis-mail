@@ -686,9 +686,10 @@ public class Mail.MessageListItem : Gtk.ListBoxRow {
         var num_bytes = (int) os.get_data_size ();
         var bytes = (string) os.steal_data ();
 
-        string? utf8 = null;
+        // An empty part has no bytes at all, which convert does not take
+        string? utf8 = num_bytes == 0 ? "" : null;
 
-        if (encoding != null) {
+        if (utf8 == null && encoding != null) {
             string? iconv_encoding = Camel.iconv_charset_name (encoding);
             if (iconv_encoding != null) {
                 try {

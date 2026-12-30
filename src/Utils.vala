@@ -27,7 +27,7 @@ public class Mail.Utils {
             text = new Regex ("<[^>]*>").replace (text, -1, 0, "");
             text = text.replace ("&nbsp;", " ").replace ("&lt;", "<").replace ("&gt;", ">").replace ("&quot;", "\"").replace ("&#39;", "'").replace ("&amp;", "&");
             text = new Regex ("\n{3,}").replace (text, -1, 0, "\n\n").strip ();
-            return text.length > max_chars ? text.substring (0, max_chars) : text;
+            return text.char_count () > max_chars ? text.substring (0, text.index_of_nth_char (max_chars)) : text;
         } catch (Error e) {
             warning ("Could not read the message text: %s", e.message);
             return "";
