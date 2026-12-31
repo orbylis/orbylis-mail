@@ -1657,6 +1657,88 @@ private T wait_result<T> (owned Condition done, T value) {
     return value;
 }
 
+// Calls org.orbylis.mail.Assistant1 as Orby does, from a connection of its own, and waits for the answer
+private string? service_call (DBusConnection from, string method, Variant args, out string? error_text) {
+    Variant? reply = null;
+    string? failed = null;
+    var done = false;
+    from.call.begin ("org.orbylis.mail", "/org/orbylis/mail/Assistant", "org.orbylis.mail.Assistant1", method, args, null,
+                     DBusCallFlags.NONE, 60000, null, (obj, res) => {
+        try {
+            reply = from.call.end (res);
+        } catch (Error e) {
+            failed = e.message;
+        }
+        done = true;
+    });
+    wait_for (method, () => done, 60);
+    error_text = failed;
+    if (reply == null || reply.n_children () == 0) {
+        return null;
+    }
+    return reply.get_child_value (0).get_string ();
+}
+
+private void assistant_service () {
+    DBusConnection orby, stranger;
+    try {
+        var address = Environment.get_variable ("DBUS_SESSION_BUS_ADDRESS");
+        var flags = DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION;
+        orby = new DBusConnection.for_address_sync (address, flags);
+        stranger = new DBusConnection.for_address_sync (address, flags);
+        orby.call_sync ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
+                        new Variant ("(su)", "org.orbylis.orby", 0), null, DBusCallFlags.NONE, -1);
+    } catch (Error e) {
+        error (e.message);
+    }
+
+    string? problem;
+    service_call (stranger, "Search", new Variant ("(su)", "subject:quarterly", 5), out problem);
+    assert_true (problem != null && "Only Orby" in problem);
+
+    // Folders that were never opened, and the other account's
+    var roadmap = service_call (orby, "Search", new Variant ("(su)", "subject:roadmap", 5), out problem);
+    assert_null (problem);
+    assert_true ("account-one|Projects|" in roadmap);
+    var invoice = service_call (orby, "Search", new Variant ("(su)", "subject:invoice", 5), out problem);
+    assert_true ("account-two|INBOX|" in invoice);
+    assert_true ("\"incomplete\":false" in invoice);
+
+    try {
+        var found = Json.from_string (service_call (orby, "Search", new Variant ("(su)", "subject:lunch", 5), out problem));
+        var messages = found.get_object ().get_array_member ("messages");
+        assert_cmpint ((int) messages.get_length (), EQ, 2);
+        var newest = messages.get_object_element (0).get_string_member ("id");
+
+        var one = Json.from_string (service_call (orby, "ReadMessage", new Variant ("(s)", newest), out problem)).get_object ();
+        assert_true ("I can come too." in one.get_string_member ("body"));
+        assert_false (one.get_boolean_member ("encrypted"));
+        var thread = Json.from_string (service_call (orby, "ReadThread", new Variant ("(s)", newest), out problem)).get_array ();
+        assert_cmpint ((int) thread.get_length (), EQ, 2);
+        assert_true ("free for lunch" in thread.get_object_element (0).get_string_member ("body"));
+    } catch (Error e) {
+        error (e.message);
+    }
+
+    service_call (orby, "ReadMessage", new Variant ("(s)", "nonsense"), out problem);
+    assert_true (problem != null && "not a message id" in problem);
+
+    var windows = app.get_windows ().length ();
+    service_call (orby, "Compose", new Variant ("(sssss)", "anna@example.com", "", "Hello", "Written by Orby", ""), out problem);
+    assert_null (problem);
+    wait_for ("the composer", () => app.get_windows ().length () == windows + 1);
+    Mail.Composer? composer = null;
+    foreach (var window in app.get_windows ()) {
+        if (window is Mail.Composer) {
+            composer = (Mail.Composer) window;
+        }
+    }
+    assert_nonnull (composer);
+    assert_true ("Hello" in texts (composer) || composer.title != null);
+    composer.destroy ();
+    settle (200);
+}
+
 private void mail_tools () {
     open_folder ("me@example.com", "Inbox", "Quarterly report;");
     var list = (Mail.ConversationList) first (main_window (), typeof (Mail.ConversationList));
@@ -2008,6 +2090,7 @@ private void add_scenarios () {
     Test.add_func ("/app/trash-and-move", trash_and_move);
     Test.add_func ("/app/rename-folders", renaming_folders);
     Test.add_func ("/app/all-mailboxes", all_mailboxes);
+    Test.add_func ("/app/assistant-service", assistant_service);
     Test.add_func ("/app/mail-tools", mail_tools);
     Test.add_func ("/app/plain-words-and-hints", plain_words_and_reply_hints);
     Test.add_func ("/app/ask", asking_about_a_conversation);

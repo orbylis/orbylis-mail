@@ -80,7 +80,7 @@ public class Mail.AskMail : Object, Marble.MailProvider {
         return folder;
     }
 
-    private static string addresses_of (string? header, Gee.ArrayList<string> into) {
+    internal static string addresses_of (string? header, Gee.ArrayList<string> into) {
         if (header == null || header == "") {
             return "";
         }
@@ -95,7 +95,7 @@ public class Mail.AskMail : Object, Marble.MailProvider {
         return header;
     }
 
-    private static string date_text (Camel.MessageInfo info) {
+    internal static string date_text (Camel.MessageInfo info) {
         var stamp = info.date_sent != 0 ? info.date_sent : info.date_received;
         return new DateTime.from_unix_local (stamp).format ("%Y-%m-%d %H:%M");
     }

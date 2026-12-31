@@ -41,3 +41,9 @@ i18n.merge_file (
     install_dir: get_option('datadir') / 'metainfo',
     po_dir: meson.project_source_root () / 'po' / 'extra'
 )
+
+# Lets D-Bus start Mail without a window when Orby asks about mail
+service = configuration_data()
+service.set('bindir', get_option('prefix') / get_option('bindir'))
+configure_file(input: 'org.orbylis.mail.service.in', output: 'org.orbylis.mail.service', configuration: service,
+               install_dir: get_option('datadir') / 'dbus-1' / 'services')

@@ -9,6 +9,7 @@ vala_files = files(
     'AiInbox/Store.vala',
     'AiInbox/View.vala',
     'AskMail.vala',
+    'AssistantService.vala',
     'Composer.vala',
     'EditorToolbar.vala',
     'MainWindow.vala',

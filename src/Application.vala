@@ -27,7 +27,9 @@ public class Mail.Application : Gtk.Application {
     public Application () {
         Object (
             application_id: "org.orbylis.mail",
-            flags: ApplicationFlags.HANDLES_COMMAND_LINE
+            flags: ApplicationFlags.HANDLES_COMMAND_LINE,
+            // Started for a question of Orby's and no window opened: it goes away after a few quiet minutes
+            inactivity_timeout: 300000
         );
     }
 
@@ -43,6 +45,14 @@ public class Mail.Application : Gtk.Application {
         Intl.textdomain (GETTEXT_PACKAGE);
 
         add_main_option_entries (OPTIONS);
+    }
+
+    private AssistantService assistant_service = new AssistantService ();
+
+    // Orby searches and reads mail through this, with Mail open or not (D-Bus starts it without a window)
+    public override bool dbus_register (DBusConnection connection, string object_path) throws Error {
+        assistant_service.export (this, connection);
+        return base.dbus_register (connection, object_path);
     }
 
     public override int command_line (ApplicationCommandLine command_line) {
