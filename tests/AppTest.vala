@@ -1699,7 +1699,8 @@ private void assistant_service () {
     // Folders that were never opened, and the other account's
     var roadmap = service_call (orby, "Search", new Variant ("(su)", "subject:roadmap", 5), out problem);
     assert_null (problem);
-    assert_true ("account-one|Projects|" in roadmap);
+    // An earlier test renames Projects to Plans
+    assert_true ("account-one|Projects|" in roadmap || "account-one|Plans|" in roadmap);
     var invoice = service_call (orby, "Search", new Variant ("(su)", "subject:invoice", 5), out problem);
     assert_true ("account-two|INBOX|" in invoice);
     assert_true ("\"incomplete\":false" in invoice);

@@ -87,6 +87,20 @@ public class Mail.AssistantService : Object {
         }
     }
 
+    // Read each time: the account's own list is not updated when a folder is renamed, added or removed
+    private async GenericArray<string> folder_names (Backend.Account account) {
+        var names = new GenericArray<string> ();
+        try {
+            var info = yield ((Camel.Store) account.service).get_folder_info (null,
+                Camel.StoreGetFolderInfoFlags.RECURSIVE | Camel.StoreGetFolderInfoFlags.FAST, Priority.DEFAULT, null);
+            collect (info, names);
+        } catch (Error e) {
+            debug ("%s", e.message);
+            collect (account.folders, names);
+        }
+        return names;
+    }
+
     private async Camel.Folder open (Backend.Account account, string name, Cancellable cancel) throws Error {
         var store = (Camel.Store) account.service;
         var folder = yield store.get_folder (name, Camel.StoreGetFolderFlags.NONE, Priority.DEFAULT, cancel);
@@ -157,8 +171,7 @@ public class Mail.AssistantService : Object {
             var seen = new GenericSet<string> (str_hash, str_equal);
             var missed = false;
             foreach (var account in yield accounts ()) {
-                var names = new GenericArray<string> ();
-                collect (account.folders, names);
+                var names = yield folder_names (account);
                 // The inbox first: it is what a slow server has time for
                 names.sort ((a, b) => (int) (b.down () == "inbox") - (int) (a.down () == "inbox"));
                 foreach (var name in names.data) {
@@ -289,8 +302,7 @@ public class Mail.AssistantService : Object {
             var references = target.dup_references ();
             for (var i = 0; references != null && i < references.length; i++) thread.add (references.index (i).to_string ());
 
-            var names = new GenericArray<string> ();
-            collect (account.folders, names);
+            var names = yield folder_names (account);
             var hits = new GenericArray<Hit> ();
             var seen = new GenericSet<string> (str_hash, str_equal);
             var first = id.substring (id.index_of_char ('|') + 1, id.last_index_of_char ('|') - id.index_of_char ('|') - 1);
