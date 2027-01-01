@@ -20,6 +20,8 @@
 
 public class Mail.MainWindow : Gtk.ApplicationWindow {
     private Gtk.Paned ai_paned;
+    // What the window shows: the mail, the welcome or the AI Inbox
+    private Gtk.Stack pages;
     private AiInbox.View ai_view;
     private Gtk.Paned paned_end;
     private Gtk.Paned paned_start;
@@ -183,11 +185,18 @@ public class Mail.MainWindow : Gtk.ApplicationWindow {
         };
 
         var placeholder_stack = new Gtk.Stack ();
+        pages = placeholder_stack;
         placeholder_stack.add_named (paned_end, "mail");
         placeholder_stack.add_named (welcome_view, "welcome");
         placeholder_stack.add_named (ai_paned, "ai");
 
-        child = placeholder_stack;
+        var google_notice = new GoogleMailNotice ();
+
+        var content = new Gtk.Box (VERTICAL, 0);
+        placeholder_stack.vexpand = true;
+        content.append (placeholder_stack);
+        content.append (google_notice);
+        child = content;
 
         // Each pane has its own header bar, so the window itself draws none
         titlebar = new Gtk.Grid () {
@@ -231,6 +240,20 @@ public class Mail.MainWindow : Gtk.ApplicationWindow {
 
         unowned Mail.Backend.Session session = Mail.Backend.Session.get_default ();
 
+        var google_added_handler = session.account_added.connect ((account) => {
+            check_google_access (google_notice, account);
+        });
+        var google_removed_handler = session.account_removed.connect ((account) => {
+            google_notice.forget (account.service.uid);
+        });
+        google_notice.allowed.connect ((uid) => {
+            foreach (var account in session.get_accounts ()) {
+                if (account.service.uid == uid) {
+                    account.manage_connection.begin (NetworkMonitor.get_default ().network_available);
+                }
+            }
+        });
+
         var account_removed_handler = session.account_removed.connect (() => {
             var accounts_left = session.get_accounts ();
             if (accounts_left.size == 0) {
@@ -260,6 +283,11 @@ public class Mail.MainWindow : Gtk.ApplicationWindow {
                 placeholder_stack.transition_type = Gtk.StackTransitionType.OVER_DOWN_UP;
             }
 
+            // Of a window opened again, the accounts were added before it was here
+            foreach (var account in session.get_accounts ()) {
+                check_google_access (google_notice, account);
+            }
+
             is_session_started = true;
             session_started ();
         });
@@ -279,16 +307,25 @@ public class Mail.MainWindow : Gtk.ApplicationWindow {
             AiInbox.Service.get_default ().visible = false;
             session.disconnect (account_removed_handler);
             session.disconnect (account_added_handler);
+            session.disconnect (google_added_handler);
+            session.disconnect (google_removed_handler);
         });
     }
 
+    private static void check_google_access (GoogleMailNotice notice, Mail.Backend.Account account) {
+        var id = Mail.Backend.Session.get_default ().get_online_account_id (account.service);
+        if (id != null) {
+            notice.check.begin (account.service.uid, account.service.display_name, id);
+        }
+    }
+
     private void update_ai_visible () {
-        var stack = (Gtk.Stack) child;
+        var stack = pages;
         AiInbox.Service.get_default ().visible = !suspended && stack.visible_child == ai_paned;
     }
 
     private void show_ai_inbox () {
-        var stack = (Gtk.Stack) child;
+        var stack = pages;
         if (stack.visible_child != ai_paned) {
             paned_start.start_child = null;
             ai_paned.start_child = folders_list_view;
@@ -298,7 +335,7 @@ public class Mail.MainWindow : Gtk.ApplicationWindow {
     }
 
     private void show_mail () {
-        var stack = (Gtk.Stack) child;
+        var stack = pages;
         if (stack.visible_child == ai_paned) {
             ai_paned.start_child = null;
             paned_start.start_child = folders_list_view;

@@ -12,6 +12,7 @@ vala_files = files(
     'AssistantService.vala',
     'Composer.vala',
     'EditorToolbar.vala',
+    'GoogleMailNotice.vala',
     'MainWindow.vala',
     'NeedsReply.vala',
     'SearchAssistant.vala',

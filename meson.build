@@ -129,6 +129,14 @@ test('reply-headers',
     )
 )
 
+test('google-mail-notice',
+    executable('google-mail-notice-test',
+        files('tests/GoogleMailNoticeTest.vala', 'src/GoogleMailNotice.vala'),
+        dependencies: [glib_dep, gobject_dep, gtk_dep, gee_dep, dependency('gio-2.0')],
+        build_by_default: false
+    )
+)
+
 # The program's own sources, driven by tests/ProgramTest.vala and tests/AppTest.vala. Its main() is renamed out of the way, and
 # tests/entry.c calls the test's instead.
 test_entry = static_library('test-entry', 'tests/entry.c', build_by_default: false)

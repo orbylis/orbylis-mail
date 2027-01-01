@@ -240,6 +240,17 @@ public class Mail.Backend.Session : Camel.Session {
         return result == Camel.AuthenticationResult.REJECTED;
     }
 
+    /* The account's ID in Online Accounts, when it was signed in there */
+    public string? get_online_account_id (Camel.Service service) {
+        var source = registry.ref_source (service.get_uid ());
+        var goa = source != null ? registry.find_extension (source, E.SOURCE_EXTENSION_GOA) : null;
+        if (goa == null) {
+            return null;
+        }
+
+        return ((E.SourceGoa) goa.get_extension (E.SOURCE_EXTENSION_GOA)).account_id;
+    }
+
     public E.Source get_identity_source_for_account_uid (string account_uid) {
         var account_source = registry.ref_source (account_uid);
         unowned var account_extension = (E.SourceMailAccount) account_source.get_extension (E.SOURCE_EXTENSION_MAIL_ACCOUNT);
