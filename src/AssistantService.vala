@@ -215,7 +215,9 @@ public class Mail.AssistantService : Object {
             var places = new GenericArray<Place> ();
             var later = new GenericArray<Place> ();
             foreach (var account in yield accounts ()) {
-                foreach (var name in (yield folder_names (account)).data) {
+                // Held in a variable: walking the data of a passing array would read freed memory
+                var names = yield folder_names (account);
+                foreach (var name in names.data) {
                     var place = new Place () { account = account, name = name };
                     if (name.down () == "inbox") places.add (place); else later.add (place);
                 }
