@@ -80,12 +80,25 @@ public class Mail.SearchQuery : Object {
 
     // The Camel search expressions to put inside (and …). Every value goes through Camel.SExp.encode_string, so what was typed
     // (or came from a model) is only ever a string in the expression, never part of its structure.
-    public string[] to_expressions () {
+    // With each_word, the words may be anywhere in the message and in any order, as someone who does not know how it was
+    // written needs (Orby). Without it they are one phrase, as typed in the search entry
+    public string[] to_expressions (bool each_word = false) {
         string[] expressions = {};
 
         if (text != "") {
-            expressions += """(or (header-contains "From" %s)(header-contains "Subject" %s)(body-contains %s))"""
-                .printf (encode (text), encode (text), encode (text));
+            string[] wanted = {};
+            if (each_word) {
+                foreach (var word in split (text)) {
+                    var plain = unquote (word);
+                    if (plain != "") wanted += plain;
+                }
+            } else {
+                wanted += text;
+            }
+            foreach (unowned var word in wanted) {
+                expressions += """(or (header-contains "From" %s)(header-contains "Subject" %s)(body-contains %s))"""
+                    .printf (encode (word), encode (word), encode (word));
+            }
         }
         if (sender != null) {
             expressions += """(header-contains "From" %s)""".printf (encode (sender));

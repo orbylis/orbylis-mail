@@ -15,11 +15,19 @@
 public class Mail.AssistantService : Object {
     private const string PATH = "/org/orbylis/mail/Assistant";
     private const int MAX_RESULTS = 20;
+    // How many of a search's results one sender may take before others have had their turn
+    private const int PER_SENDER = 2;
+    private const int MAX_PREVIEW = 200;
     private const int MAX_BODY = 6000;
     private const int MAX_THREAD = 10;
     // A search answers within this, saying when some folders were not reached
     private const int SEARCH_SECONDS = 25;
     private const int64 FRESH_FOR = 5 * TimeSpan.MINUTE;
+
+    private class Place {
+        public Backend.Account account;
+        public string name;
+    }
 
     private class Hit {
         public Camel.MessageInfo info;
@@ -155,6 +163,38 @@ public class Mail.AssistantService : Object {
         return generator.to_data (null);
     }
 
+    // The newest matches, except that one busy sender (a code host's notices) must not push everything else out: each
+    // sender's newest few are taken first, and what is left over fills the remaining places
+    private static GenericArray<Hit> pick (GenericArray<Hit> newest_first, int wanted) {
+        var chosen = new GenericSet<Hit> (direct_hash, direct_equal);
+        var taken = new HashTable<string, int> (str_hash, str_equal);
+        var count = 0;
+        for (var i = 0; i < newest_first.length && count < wanted; i++) {
+            var from = newest_first[i].info.from ?? "";
+            var start = from.last_index_of_char ('<');
+            var sender = (start < 0 ? from : from.substring (start)).down ();
+            if (taken[sender] >= PER_SENDER) continue;
+            taken[sender] = taken[sender] + 1;
+            chosen.add (newest_first[i]);
+            count++;
+        }
+        for (var i = 0; i < newest_first.length && count < wanted; i++) {
+            if (chosen.add (newest_first[i])) count++;
+        }
+        var picked = new GenericArray<Hit> ();
+        foreach (var hit in newest_first.data) {
+            if (hit in chosen) picked.add (hit);
+        }
+        return picked;
+    }
+
+    // How the message starts, which is often what was asked about
+    private static string preview (Camel.MessageInfo info) {
+        var text = (info.dup_preview () ?? "").replace ("\n", " ").replace ("\r", " ").strip ();
+        if (text.char_count () > MAX_PREVIEW) text = text.substring (0, text.index_of_nth_char (MAX_PREVIEW));
+        return text;
+    }
+
     public async string search (string query, uint limit, BusName sender) throws DBusError, IOError {
         yield check (sender);
         app.hold ();
@@ -164,35 +204,41 @@ public class Mail.AssistantService : Object {
             return Source.CONTINUE;
         });
         try {
-            var expressions = SearchQuery.parse (query).to_expressions ();
+            var expressions = SearchQuery.parse (query).to_expressions (true);
             var expression = expressions.length == 0 ? "" : "(match-all (and " + string.joinv ("", expressions) + "))";
             var hits = new GenericArray<Hit> ();
             // A message filed in two places, as Gmail does, is listed once
             var seen = new GenericSet<string> (str_hash, str_equal);
             var missed = false;
+            // Every account's inbox before any account's other folders: a large account must not use up the time before
+            // another's inbox has been looked at
+            var places = new GenericArray<Place> ();
+            var later = new GenericArray<Place> ();
             foreach (var account in yield accounts ()) {
-                var names = yield folder_names (account);
-                // The inbox first: it is what a slow server has time for
-                names.sort ((a, b) => (int) (b.down () == "inbox") - (int) (a.down () == "inbox"));
-                foreach (var name in names.data) {
-                    if (cancel.is_cancelled ()) {
-                        missed = true;
-                        break;
+                foreach (var name in (yield folder_names (account)).data) {
+                    var place = new Place () { account = account, name = name };
+                    if (name.down () == "inbox") places.add (place); else later.add (place);
+                }
+            }
+            foreach (var place in later.data) places.add (place);
+            foreach (var place in places.data) {
+                if (cancel.is_cancelled ()) {
+                    missed = true;
+                    break;
+                }
+                try {
+                    var folder = yield open (place.account, place.name, cancel);
+                    var matched = yield matches (folder, expression, cancel);
+                    foreach (var uid in matched.data) {
+                        var info = folder.get_message_info (uid);
+                        if (info == null) continue;
+                        var once = "%s %s %s".printf (place.account.service.uid, info.message_id.to_string (), info.subject ?? "");
+                        if (info.message_id != 0 && !seen.add (once)) continue;
+                        hits.add (new Hit () { info = info, id = "%s|%s|%s".printf (place.account.service.uid, place.name, uid) });
                     }
-                    try {
-                        var folder = yield open (account, name, cancel);
-                        var matched = yield matches (folder, expression, cancel);
-                        foreach (var uid in matched.data) {
-                            var info = folder.get_message_info (uid);
-                            if (info == null) continue;
-                            var once = "%s %s %s".printf (account.service.uid, info.message_id.to_string (), info.subject ?? "");
-                            if (info.message_id != 0 && !seen.add (once)) continue;
-                            hits.add (new Hit () { info = info, id = "%s|%s|%s".printf (account.service.uid, name, uid) });
-                        }
-                    } catch (Error e) {
-                        debug ("%s: %s", name, e.message);
-                        missed = true;
-                    }
+                } catch (Error e) {
+                    debug ("%s: %s", place.name, e.message);
+                    missed = true;
                 }
             }
             hits.sort ((a, b) => a.info.date_sent > b.info.date_sent ? -1 : (a.info.date_sent < b.info.date_sent ? 1 : 0));
@@ -202,12 +248,14 @@ public class Mail.AssistantService : Object {
             builder.begin_object ();
             builder.set_member_name ("incomplete").add_boolean_value (missed);
             builder.set_member_name ("messages").begin_array ();
-            for (var i = 0; i < hits.length && i < wanted; i++) {
+            hits = pick (hits, wanted);
+            for (var i = 0; i < hits.length; i++) {
                 builder.begin_object ();
                 builder.set_member_name ("id").add_string_value (hits[i].id);
                 builder.set_member_name ("from").add_string_value (hits[i].info.from ?? "");
                 builder.set_member_name ("subject").add_string_value (hits[i].info.subject ?? "");
                 builder.set_member_name ("date").add_string_value (AskMail.date_text (hits[i].info));
+                builder.set_member_name ("preview").add_string_value (preview (hits[i].info));
                 builder.end_object ();
             }
             builder.end_array ().end_object ();

@@ -33,6 +33,16 @@ private void search_plain_words () {
     assert_cmpstr (Mail.SearchQuery.parse ("from:a from:b").text, EQ, "from:b");
 }
 
+private void search_each_word () {
+    var query = Mail.SearchQuery.parse ("Mojo  \"pay stub\"");
+    // One phrase as typed in the window, each word (or quoted phrase) on its own for the assistant
+    assert_cmpint (query.to_expressions ().length, EQ, 1);
+    var expressions = query.to_expressions (true);
+    assert_cmpint (expressions.length, EQ, 2);
+    assert_true ("\"Mojo\"" in expressions[0]);
+    assert_true ("\"pay stub\"" in expressions[1]);
+}
+
 private void search_cannot_escape_the_expression () {
     var expression = Mail.SearchQuery.parse (") (match-all) \"x\\").to_expressions ()[0];
     assert_false ("\" )" in expression);
@@ -458,6 +468,7 @@ public int test_entry ([CCode (array_length_pos = 0.9)] string[] args) {
     Test.add_func ("/ai-inbox/schedule", inbox_schedule);
     Test.add_func ("/search/operators", search_operators);
     Test.add_func ("/search/plain-words", search_plain_words);
+    Test.add_func ("/search/each-word", search_each_word);
     Test.add_func ("/search/escaping", search_cannot_escape_the_expression);
     Test.add_func ("/search/assistant", assistant_answers);
     Test.add_func ("/needs-reply/answers", reply_hint_answers);

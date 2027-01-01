@@ -1704,6 +1704,11 @@ private void assistant_service () {
     var invoice = service_call (orby, "Search", new Variant ("(su)", "subject:invoice", 5), out problem);
     assert_true ("account-two|INBOX|" in invoice);
     assert_true ("\"incomplete\":false" in invoice);
+    // Words that are nowhere side by side, one from the subject and one from the text
+    var apart = service_call (orby, "Search", new Variant ("(su)", "attached quarterly", 5), out problem);
+    assert_true ("Quarterly report" in apart);
+    // How the message starts is listed with it
+    assert_true ("\"preview\":\"The report is attached." in apart);
 
     try {
         var found = Json.from_string (service_call (orby, "Search", new Variant ("(su)", "subject:lunch", 5), out problem));
