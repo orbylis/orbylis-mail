@@ -10,6 +10,7 @@ vala_files = files(
     'AiInbox/View.vala',
     'AskMail.vala',
     'AssistantService.vala',
+    'AssistantTools.vala',
     'Composer.vala',
     'EditorToolbar.vala',
     'GoogleMailNotice.vala',

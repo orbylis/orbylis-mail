@@ -49,8 +49,26 @@ public class Mail.AssistantService : Object {
         }
     }
 
+    // Starts the short timeout: a service that was never held stays ten seconds, long enough to be reported
+    [DBus (visible = false)]
+    public void touch () {
+        app.hold ();
+        app.release ();
+    }
+
+    [DBus (visible = false)]
+    public void hold () {
+        app.hold ();
+    }
+
+    [DBus (visible = false)]
+    public void release () {
+        app.release ();
+    }
+
     private async void check (BusName sender) throws DBusError, IOError {
         var owner = "";
+        app.hold ();
         try {
             var reply = yield connection.call ("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
                 "GetNameOwner", new Variant ("(s)", "org.orbylis.orby"), new VariantType ("(s)"), DBusCallFlags.NONE, 2000);
@@ -58,11 +76,20 @@ public class Mail.AssistantService : Object {
         } catch (Error e) {
             debug ("%s", e.message);
         }
-        if (owner != sender) throw new DBusError.ACCESS_DENIED ("Only Orby may read mail this way.");
+        try {
+            if (owner != sender) throw new DBusError.ACCESS_DENIED ("Only Orby may read mail this way.");
+            yield require_ai ();
+        } finally {
+            app.release ();
+        }
+    }
+
+    [DBus (visible = false)]
+    public async void require_ai () throws DBusError {
         var gate = Marble.AiGate.get_default ();
         // Just started, the gate may still be asking the model service
         for (var i = 0; i < 20 && !gate.available; i++) {
-            Timeout.add (100, check.callback);
+            Timeout.add (100, require_ai.callback);
             yield;
         }
         if (!gate.available) throw new DBusError.ACCESS_DENIED ("AI is turned off.");
@@ -197,6 +224,11 @@ public class Mail.AssistantService : Object {
 
     public async string search (string query, uint limit, BusName sender) throws DBusError, IOError {
         yield check (sender);
+        return yield find (query, limit);
+    }
+
+    [DBus (visible = false)]
+    public async string find (string query, uint limit) throws DBusError, IOError {
         app.hold ();
         var cancel = new Cancellable ();
         var clock = Timeout.add_seconds (SEARCH_SECONDS, () => {
@@ -312,6 +344,11 @@ public class Mail.AssistantService : Object {
 
     public async string read_message (string id, BusName sender) throws DBusError, IOError {
         yield check (sender);
+        return yield message (id);
+    }
+
+    [DBus (visible = false)]
+    public async string message (string id) throws DBusError, IOError {
         app.hold ();
         try {
             Backend.Account account;
@@ -341,6 +378,11 @@ public class Mail.AssistantService : Object {
     /* The conversation a message belongs to, from its own folder and where replies are sent from, oldest first */
     public async string read_thread (string id, BusName sender) throws DBusError, IOError {
         yield check (sender);
+        return yield thread (id);
+    }
+
+    [DBus (visible = false)]
+    public async string thread (string id) throws DBusError, IOError {
         app.hold ();
         try {
             Backend.Account account;
@@ -397,6 +439,12 @@ public class Mail.AssistantService : Object {
     public async void compose (string to, string cc, string subject, string body, string reply_to_id, BusName sender)
         throws DBusError, IOError {
         yield check (sender);
+        yield draft (to, cc, subject, body, reply_to_id);
+    }
+
+    [DBus (visible = false)]
+    public async void draft (string to, string cc, string subject, string body, string reply_to_id)
+        throws DBusError, IOError {
         app.hold ();
         try {
             yield accounts ();

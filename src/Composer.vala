@@ -954,6 +954,10 @@ public class Mail.Composer : Gtk.ApplicationWindow {
                 ) {
                     badge_icon = new ThemedIcon ("dialog-warning")
                 };
+                // The app's window, so that an app started for the assistant does not quit with the warning unread
+                if (application != null) {
+                    application.add_window (warning_dialog);
+                }
                 warning_dialog.present ();
                 warning_dialog.response.connect (warning_dialog.destroy);
             }

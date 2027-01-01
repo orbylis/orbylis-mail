@@ -31,3 +31,4 @@ src/MessageList/MessageListItem.vala
 src/MessageList/AttachmentButton.vala
 src/MessageList/FolderPopover/FolderRow.vala
 src/MessageList/FolderPopover/FolderPopover.vala
+src/AssistantTools.vala

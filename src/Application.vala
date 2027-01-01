@@ -28,8 +28,9 @@ public class Mail.Application : Gtk.Application {
         Object (
             application_id: "org.orbylis.mail",
             flags: ApplicationFlags.HANDLES_COMMAND_LINE,
-            // Started for a question of Orby's and no window opened: it goes away after a few quiet minutes
-            inactivity_timeout: 300000
+            // Started for the assistant with no window opened, it outlives a call just long enough for the reply to leave.
+            // Any longer and the desktop reports a sandboxed app with no window as running in the background
+            inactivity_timeout: 3000
         );
     }
 
@@ -48,10 +49,13 @@ public class Mail.Application : Gtk.Application {
     }
 
     private AssistantService assistant_service = new AssistantService ();
+    private AssistantTools assistant_tools = new AssistantTools ();
 
-    // Orby searches and reads mail through this, with Mail open or not (D-Bus starts it without a window)
+    // The assistant searches and reads mail through these, with Mail open or not (D-Bus starts it without a window).
+    // assistant_service stays for one release, for an Orby that does not know the shared contract yet
     public override bool dbus_register (DBusConnection connection, string object_path) throws Error {
         assistant_service.export (this, connection);
+        assistant_tools.export (assistant_service, connection);
         return base.dbus_register (connection, object_path);
     }
 

@@ -1745,6 +1745,74 @@ private void assistant_service () {
     settle (200);
 }
 
+// Calls org.orbylis.AssistantTools1 as any program may
+private Variant? tools_call (DBusConnection from, string method, Variant args, out string? error_text) {
+    Variant? reply = null;
+    string? failed = null;
+    var done = false;
+    from.call.begin ("org.orbylis.mail", "/org/orbylis/AssistantTools", "org.orbylis.AssistantTools1", method, args, null,
+                     DBusCallFlags.NONE, 60000, null, (obj, res) => {
+        try {
+            reply = from.call.end (res);
+        } catch (Error e) {
+            failed = e.message;
+        }
+        done = true;
+    });
+    wait_for (method, () => done, 60);
+    error_text = failed;
+    return reply != null ? reply.get_child_value (0) : null;
+}
+
+private string tool_text (DBusConnection from, string name, string arguments, bool local = true) {
+    var options = new VariantDict ();
+    options.insert ("local", "b", local);
+    string? problem;
+    var reply = tools_call (from, "CallTool", new Variant ("(ss@a{sv})", name, arguments, options.end ()), out problem);
+    if (reply == null) return "error: " + problem;
+    return reply.lookup_value ("text", VariantType.STRING).get_string ();
+}
+
+private void assistant_tools () {
+    DBusConnection other;
+    try {
+        var address = Environment.get_variable ("DBUS_SESSION_BUS_ADDRESS");
+        var flags = DBusConnectionFlags.AUTHENTICATION_CLIENT | DBusConnectionFlags.MESSAGE_BUS_CONNECTION;
+        other = new DBusConnection.for_address_sync (address, flags);
+    } catch (Error e) {
+        error (e.message);
+    }
+
+    string? problem;
+    var about = tools_call (other, "Describe", new Variant.tuple ({ new VariantDict ().end () }), out problem);
+    assert_null (problem);
+    assert_cmpint ((int) about.lookup_value ("tools", new VariantType ("aa{sv}")).n_children (), EQ, 5);
+
+    var found = tool_text (other, "search", "{\"query\":\"subject:lunch\"}");
+    assert_true ("account-" in found);
+    var id = found.substring (0, found.index_of (" | "));
+    var one = tool_text (other, "read_message", "{\"id\":\"%s\"}".printf (id));
+    assert_true (one.has_prefix ("id: " + id));
+    assert_true ("I can come too." in one);
+    assert_true ("free for lunch" in tool_text (other, "read_thread", "{\"id\":\"%s\"}".printf (id)));
+    assert_true ("not a message id" in tool_text (other, "read_message", "{\"id\":\"nonsense\"}"));
+    assert_true ("id is missing" in tool_text (other, "read_message", "{}"));
+    assert_true ("no tool" in tool_text (other, "send", "{}"));
+
+    var windows = app.get_windows ().length ();
+    assert_true ("open in Mail" in tool_text (other, "draft_new", "{\"to\":\"anna@example.com\",\"body\":\"Hello\"}"));
+    assert_true ("open in Mail" in tool_text (other, "draft_reply", "{\"id\":\"%s\",\"body\":\"Yes\"}".printf (id)));
+    wait_for ("the composers", () => app.get_windows ().length () == windows + 2);
+    GenericArray<Gtk.Window> composers = new GenericArray<Gtk.Window> ();
+    foreach (var window in app.get_windows ()) {
+        if (window is Mail.Composer) {
+            composers.add (window);
+        }
+    }
+    foreach (var window in composers.data) window.destroy ();
+    settle (200);
+}
+
 private void mail_tools () {
     open_folder ("me@example.com", "Inbox", "Quarterly report;");
     var list = (Mail.ConversationList) first (main_window (), typeof (Mail.ConversationList));
@@ -2097,6 +2165,7 @@ private void add_scenarios () {
     Test.add_func ("/app/rename-folders", renaming_folders);
     Test.add_func ("/app/all-mailboxes", all_mailboxes);
     Test.add_func ("/app/assistant-service", assistant_service);
+    Test.add_func ("/app/assistant-tools", assistant_tools);
     Test.add_func ("/app/mail-tools", mail_tools);
     Test.add_func ("/app/plain-words-and-hints", plain_words_and_reply_hints);
     Test.add_func ("/app/ask", asking_about_a_conversation);
