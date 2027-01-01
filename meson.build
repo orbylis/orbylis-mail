@@ -27,6 +27,7 @@ endif
 libedataserver_dep = dependency('libedataserver-1.2', version: '>= 3.28')
 libedataserverui_dep = dependency('libedataserverui4-1.0', version: '>=3.45.1')
 webkit2_dep = dependency('webkitgtk-6.0')
+soup_dep = dependency('libsoup-3.0')
 webkit2_web_extension_dep = dependency('webkitgtk-web-process-extension-6.0')
 libportal_dep = dependency('libportal')
 libportal_gtk_dep = dependency('libportal-gtk4')
@@ -52,6 +53,7 @@ dependencies = [
     libportal_dep,
     libportal_gtk_dep,
     webkit2_dep,
+    soup_dep,
     folks_dep,
     marble_dep,
     marble_core_dep,

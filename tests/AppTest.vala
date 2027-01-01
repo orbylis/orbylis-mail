@@ -1432,6 +1432,33 @@ private void sending () {
     wait_for ("the composer to close", () => window_of (typeof (Mail.Composer)) == null);
 }
 
+// Orbylis: a link may attach the person's files, but never Mail's own
+private void linked_attachments () {
+    var outside = Path.build_filename (root, "outside.txt");
+    var private_file = Path.build_filename (Environment.get_user_data_dir (), "accounts-secret.txt");
+    var link = Path.build_filename (root, "innocent.txt");
+    try {
+        FileUtils.set_contents (outside, "notes");
+        DirUtils.create_with_parents (Environment.get_user_data_dir (), 0700);
+        FileUtils.set_contents (private_file, "secret");
+    } catch (FileError e) {
+        error (e.message);
+    }
+    assert_cmpint (FileUtils.symlink (private_file, link), EQ, 0);
+
+    var composer = new Mail.Composer ("anna@example.com", "attachment=%s&attachment=%s&attachment=%s".printf (
+        Uri.escape_string (private_file), Uri.escape_string (link), Uri.escape_string (outside)));
+    composer.present ();
+    wait_for ("the attachment", () => "outside.txt|" in texts (composer));
+    assert_false ("accounts-secret.txt" in texts (composer));
+    assert_false ("innocent.txt" in texts (composer));
+    close_composer (composer);
+
+    var settings = new GLib.Settings ("org.orbylis.mail");
+    assert_false (settings.get_default_value ("always-load-remote-images").get_boolean ());
+    assert_true (Mail.MessageListItem.gravatar_url ("anna@example.com", 48).has_prefix ("https://"));
+}
+
 private void sending_without_a_subject () {
     var composer = new Mail.Composer ("anna@example.com");
     composer.present ();
@@ -2156,6 +2183,7 @@ private void add_scenarios () {
     Test.add_func ("/app/images-and-attachments", remote_images_and_attachments);
     Test.add_func ("/app/reply-and-forward", replying_and_forwarding);
     Test.add_func ("/app/send", sending);
+    Test.add_func ("/app/linked-attachments", linked_attachments);
     Test.add_func ("/app/send-without-subject", sending_without_a_subject);
     Test.add_func ("/app/drafts", drafts);
     Test.add_func ("/app/discard", discarding);

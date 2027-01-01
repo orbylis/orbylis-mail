@@ -38,7 +38,7 @@
       <description>The account UID and folder name of the last selected folder</description>
     </key>
     <key name="always-load-remote-images" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Whether to always load remote images without prompting</summary>
       <description>Whether to always load remote images without prompting</description>
     </key>

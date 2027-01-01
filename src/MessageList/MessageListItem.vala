@@ -504,19 +504,28 @@ public class Mail.MessageListItem : Gtk.ListBoxRow {
         return false;
     }
 
-    private async FileIcon? get_gravatar (string address) {
-        /* GLib.File.new_for_uri seemingly doesn't support https */
-        var uri = "http://www.gravatar.com/avatar/%s?d=404&s=%d".printf (
-            Checksum.compute_for_string (ChecksumType.MD5, address.strip ().down ()),
-            avatar.size * scale_factor
+    // Orbylis: HTTPS only, so that others on the network do not see who writes to the person
+    public static string gravatar_url (string address, int size) {
+        return "https://www.gravatar.com/avatar/%s?d=404&s=%d".printf (
+            Checksum.compute_for_string (ChecksumType.MD5, address.strip ().down ()), size
         );
-        var server_file = File.new_for_uri (uri);
-        var path = Path.build_filename (Environment.get_tmp_dir (), server_file.get_basename ());
-        var local_file = File.new_for_path (path);
+    }
+
+    private async FileIcon? get_gravatar (string address) {
+        var uri = gravatar_url (address, avatar.size * scale_factor);
+        var name = "gravatar-" + Checksum.compute_for_string (ChecksumType.SHA256, uri);
+        var local_file = File.new_for_path (Path.build_filename (Environment.get_tmp_dir (), name));
 
         if (!local_file.query_exists (loading_cancellable)) {
             try {
-                yield server_file.copy_async (local_file, FileCopyFlags.OVERWRITE, GLib.Priority.DEFAULT, loading_cancellable, null);
+                var message = new Soup.Message ("GET", uri);
+                var picture = yield new Soup.Session ().send_and_read_async (message, GLib.Priority.DEFAULT, loading_cancellable);
+                if (message.status_code != Soup.Status.OK) {
+                    return null;
+                }
+
+                yield local_file.replace_contents_bytes_async (
+                    picture, null, false, FileCreateFlags.REPLACE_DESTINATION, loading_cancellable, null);
             } catch (Error e) {
                 if (!(e is IOError.CANCELLED)) {
                     warning (e.message);

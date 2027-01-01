@@ -475,6 +475,11 @@ public class Mail.Composer : Gtk.ApplicationWindow {
             if ("attachment" in result) {
                 foreach (var path in result["attachment"]) {
                     var file = path.has_prefix ("file://") ? File.new_for_uri (path) : File.new_for_path (path);
+                    // Orbylis: a link may come from anyone, and must not make the person send Mail's own files
+                    if (is_private (file)) {
+                        warning ("Not attaching a file of Mail's own: %s", path);
+                        continue;
+                    }
 
                     add_attachment (new Attachment (file, Attachment.DISPOSITION_ATTACHMENT));
                 }
@@ -493,6 +498,26 @@ public class Mail.Composer : Gtk.ApplicationWindow {
         if (!Marble.AiGate.get_default ().available) {
             ask_button.active = false;
         }
+    }
+
+    // Orbylis: Mail's accounts, mail and caches, and the process's own view of itself, with links followed
+    private static bool is_private (File file) {
+        var path = file.get_path ();
+        var real = path != null ? Posix.realpath (path) : null;
+        if (real == null) {
+            return false;
+        }
+
+        foreach (unowned var folder in new string[] {
+            Environment.get_user_data_dir (), Environment.get_user_config_dir (), Environment.get_user_cache_dir (), "/proc"
+        }) {
+            var own = Posix.realpath (folder);
+            if (own != null && (real == own || real.has_prefix (own + "/"))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Static, so the list of attachments doesn't hold on to the window
