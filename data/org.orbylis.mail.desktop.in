@@ -12,7 +12,7 @@ Categories=GNOME;GTK;Network;Email;
 X-Flatpak-RenamedFrom=io.elementary.mail.desktop;
 X-GNOME-UsesNotifications=true
 Actions=Compose;
-Implements=org.orbylis.AssistantTools1;
+Implements=org.orbylis.AssistantTools1
 
 [Desktop Action Compose]
 Name=Compose Message
